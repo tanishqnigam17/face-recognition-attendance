@@ -3,6 +3,7 @@
 A beginner-friendly Python project using OpenCV (`cv2.FaceDetectorYN` + `cv2.FaceRecognizerSF`) and NumPy.
 
 Currently implemented:
+- Desktop GUI dashboard (`app.py`)
 - Webcam check (`main.py`)
 - Automatic student registration (`register.py`)
 - Face recognition & daily attendance marking (`attendance.py`)
@@ -12,6 +13,7 @@ Currently implemented:
 
 ```text
 attendance/
+├── app.py                  # Tkinter desktop GUI dashboard
 ├── main.py                 # Existing webcam test
 ├── register.py             # Student registration script
 ├── attendance.py           # Live face recognition & attendance marking
@@ -36,7 +38,21 @@ attendance/
 
 ## How to Run
 
-### 1. Test your webcam (optional)
+### Option A: Launch the Desktop GUI (recommended)
+
+```powershell
+uv run python app.py
+```
+
+The GUI provides buttons for:
+- **Register Student** (launches `register.py`)
+- **Start Attendance** (launches `attendance.py`)
+- **View Attendance Records** (opens `records/attendance.csv` in a table with **Refresh**)
+- **Exit**
+
+### Option B: Run Individual Scripts from Terminal
+
+#### 1. Test your webcam (optional)
 
 ```powershell
 uv run python main.py
