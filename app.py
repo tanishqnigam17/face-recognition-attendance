@@ -11,6 +11,8 @@ import sys
 import tkinter as tk
 from tkinter import messagebox, ttk
 
+from models_helper import ensure_project_directories
+
 
 def get_project_root() -> Path:
     """Return the project root path for both source and PyInstaller runs."""
@@ -280,6 +282,7 @@ class AttendanceApp:
         self.records_window: AttendanceRecordsWindow | None = None
         self.status_var = tk.StringVar(value="Status: Ready")
 
+        ensure_project_directories()
         self._build_ui()
         self._center_window(520, 500)
 

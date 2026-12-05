@@ -1,0 +1,4 @@
+# Required dependencies for the Face Recognition Attendance System
+# Keep in sync with pyproject.toml and uv.lock
+numpy==2.5.5
+opencv-python==5.1.0.95

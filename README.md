@@ -1,98 +1,148 @@
 # Face Recognition Attendance System
 
-A beginner-friendly Python project using OpenCV (`cv2.FaceDetectorYN` + `cv2.FaceRecognizerSF`) and NumPy.
+A beginner-friendly Python desktop project using OpenCV (`cv2.FaceDetectorYN` + `cv2.FaceRecognizerSF`), NumPy, and Tkinter.
 
-Currently implemented:
-- Desktop GUI dashboard (`app.py`)
-- Webcam check (`main.py`)
-- Automatic student registration (`register.py`)
-- Face recognition & daily attendance marking (`attendance.py`)
-- Official OpenCV Zoo model management (`models_helper.py`)
+## Features
+
+- **Desktop GUI Dashboard (`app.py`)** — simple Tkinter interface to register students, take attendance, and view attendance logs.
+- **Automatic Student Registration (`register.py`)** — detects faces using YuNet and automatically saves 20 cropped face samples per student.
+- **Live Face Recognition & Attendance (`attendance.py`)** — recognizes registered students using SFace cosine similarity and logs attendance once per student per day.
+- **Automatic Model & Folder Setup (`models_helper.py`)** — automatically creates local folders (`data/`, `data/known_faces/`, `records/`, `models/`) and downloads the official OpenCV Zoo ONNX models if missing.
+- **Webcam Test (`main.py`)** — quick standalone camera check.
 
 ## Project Structure
 
 ```text
 attendance/
 ├── app.py                  # Tkinter desktop GUI dashboard
-├── main.py                 # Existing webcam test
 ├── register.py             # Student registration script
 ├── attendance.py           # Live face recognition & attendance marking
 ├── models_helper.py        # Paths and OpenCV Zoo model downloader/loader
-├── models/
-│   ├── face_detection_yunet_2023mar.onnx      # YuNet face detector
-│   └── face_recognition_sface_2021dec.onnx    # SFace face recognizer
-├── data/
-│   ├── students.csv        # Registered students (roll_number,name)
-│   └── known_faces/        # Saved face crops organized by roll number
+├── main.py                 # Standalone webcam test
+├── pyproject.toml          # Project metadata & dependencies (uv)
+├── uv.lock                 # Locked dependency versions (uv)
+├── requirements.txt        # Dependency list for pip users
+├── setup.bat               # One-click Windows setup script (uv + models)
+├── .python-version         # Target Python version (3.13)
+├── models/                 # Downloaded ONNX models (ignored by Git)
+│   ├── face_detection_yunet_2023mar.onnx
+│   └── face_recognition_sface_2021dec.onnx
+├── data/                   # Student CSV and face crops (ignored by Git)
+│   ├── students.csv
+│   └── known_faces/
 │       └── <roll_number>/
 │           ├── face_001.jpg
 │           └── ...
-└── records/
-    └── attendance.csv      # Daily attendance log (roll_number,name,date,time,status)
+└── records/                # Daily attendance logs (ignored by Git)
+    └── attendance.csv
 ```
 
-## Prerequisites
+> **Privacy note:** `.gitignore` excludes `data/`, `records/`, `models/`, and `.venv/` so personal face images, student lists, and attendance logs are never uploaded to GitHub.
 
-- Python 3.13 configured via `uv` (`.venv` already set up)
-- OpenCV and NumPy installed in `.venv`
+---
 
-## How to Run
+## Setup Guide for New Developers
 
-### Option A: Launch the Desktop GUI (recommended)
+### 1. Install Python (3.13 or newer)
+
+- Download Python 3.13+ from [python.org](https://www.python.org/downloads/) (on Windows, check **"Add python.exe to PATH"** during installation).
+- Verify installation in a terminal:
+  ```powershell
+  python --version
+  ```
+
+### 2. Install `uv` (Recommended)
+
+`uv` manages Python versions and virtual environments cleanly using `pyproject.toml` and `uv.lock`.
+
+- **Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+- **macOS / Linux:**
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
+- Restart your terminal and verify:
+  ```powershell
+  uv --version
+  ```
+
+### 3. Clone the Repository
+
+```powershell
+git clone <your-repository-url>
+cd attendance
+```
+
+### 4. Install Dependencies & Download Models
+
+#### Option A: Windows one-step setup (`setup.bat`)
+
+Run the included setup script in Command Prompt or PowerShell:
+
+```powershell
+.\setup.bat
+```
+
+This runs `uv sync` and `uv run python models_helper.py` to create `.venv`, install dependencies, create local folders (`data/`, `data/known_faces/`, `records/`, `models/`), and download the official OpenCV Zoo YuNet and SFace models.
+
+#### Option B: Manual `uv` setup (Windows / macOS / Linux)
+
+```powershell
+uv sync
+uv run python models_helper.py
+```
+
+*(Note: Even if you skip `models_helper.py`, running `register.py` or `attendance.py` will automatically create the required folders and download any missing ONNX models.)*
+
+### 5. Launch the App
 
 ```powershell
 uv run python app.py
 ```
 
-The GUI provides buttons for:
-- **Register Student** (launches `register.py`)
-- **Start Attendance** (launches `attendance.py`)
-- **View Attendance Records** (opens `records/attendance.csv` in a table with **Refresh**)
-- **Exit**
+---
 
-### Option B: Run Individual Scripts from Terminal
+## Optional: Setup with `pip` (`requirements.txt`)
 
-#### 1. Test your webcam (optional)
+If you prefer standard `pip` instead of `uv`:
 
-```powershell
-uv run python main.py
-```
+1. Create and activate a virtual environment:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+   *(On macOS/Linux: `source .venv/bin/activate`)*
+2. Install required packages:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+3. Download models and verify folders:
+   ```powershell
+   python models_helper.py
+   ```
+4. Launch the desktop GUI:
+   ```powershell
+   python app.py
+   ```
 
-Press `Q` or click the window close (`X`) button to exit.
+---
 
-### 2. Register a student
+## Using the Application
 
-```powershell
-uv run python register.py
-```
+### Desktop GUI (`app.py`)
 
-1. Enter the student's **name** and **roll number** in the terminal when prompted.
-   - Empty values and duplicate roll numbers are rejected.
-2. Your webcam window will open automatically.
-3. Look directly at the camera:
-   - A green box is drawn around your detected face.
-   - Up to **20 face samples** are captured automatically at short intervals (no need to press Space).
-   - The window shows `Samples: X/20` and helpful on-screen prompts (such as `Move closer to the camera`).
-4. Once 20 samples are captured, the window closes automatically and the student is saved to `data/students.csv` with face images in `data/known_faces/<roll_number>/`.
-5. To cancel early, press `Q`/`q` or click the window's `X` button. Any incomplete samples from a cancelled registration are removed automatically.
+- **Register Student** — launches `register.py` to add a new student and capture 20 face samples.
+- **Start Attendance** — launches `attendance.py` for live face recognition and daily attendance marking.
+- **View Attendance Records** — displays `records/attendance.csv` in a table with a **Refresh** button.
+- **Exit** — closes the application cleanly.
 
-### 3. Take attendance
+### Command-Line Scripts (Optional)
 
-```powershell
-uv run python attendance.py
-```
+- **Webcam check:** `uv run python main.py`
+- **Register a student:** `uv run python register.py`
+- **Take attendance:** `uv run python attendance.py`
+- **Verify/download models:** `uv run python models_helper.py`
 
-1. Registered students are loaded from `data/students.csv` and `data/known_faces/<roll_number>/`.
-2. Your webcam opens and recognizes faces live using YuNet + SFace:
-   - Recognized students show a green box with their name, roll number, similarity score, and attendance status.
-   - Each student is marked `Present` **once per day** in `records/attendance.csv`.
-   - Unrecognized faces show `Unknown` in red and are never added to `records/attendance.csv`.
-3. Press `Q`/`q` or click the window's `X` button to quit.
-
-### 4. Verify or re-download models (if ever needed)
-
-Both official OpenCV Zoo models are already placed in `models/`. If either file is deleted, running `register.py` (or the command below) downloads them automatically from `opencv/opencv_zoo`:
-
-```powershell
-uv run python models_helper.py
-```
+Press `Q` or click the window close (`X`) button to exit any webcam window.
